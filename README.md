@@ -621,9 +621,9 @@ curl -X POST http://localhost:8100/mcp \
 ### Known limitations
 
 - QGIS rendering uses Mesa llvmpipe (CPU) — Xvfb cannot use GPU for OpenGL
-- Single-file MCP server (`main_mcp.py`, ~2300 lines) — intentional for deployment simplicity
+- Single-file MCP server (`main_mcp.py`, ~3000 lines) — intentional for deployment simplicity
 - In-memory sessions in multi-user mode — no persistence across gateway restarts
-- No automated tests yet
+- Automated tests (pytest) run in CI before every image build, without QGIS; tests marked `container` (PyQGIS, GRASS) still have to be run inside the image
 - French-focused data sources (IGN, BD TOPO) — extend `datasources.json` for other countries
 
 ---
@@ -655,7 +655,7 @@ We welcome contributions — bug reports, feature ideas, or merge requests.
 
 - **Additional data sources** — extend `datasources.json` for non-French datasets
 - **New recipes** — workflow templates for common GIS analyses
-- **Testing** — automated tests, CI/CD pipeline
+- **Testing** — tests that need PyQGIS, run inside the image
 - **Multi-user hardening** — HTTPS, rate limiting, session persistence
 - **Documentation** — usage guides, video demos, tutorials
 
