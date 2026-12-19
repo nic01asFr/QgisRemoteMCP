@@ -19,7 +19,7 @@ Container (single-user mode)
   ├── QGIS Desktop (GUI, PyQGIS bridge via startup script)
   ├── x11vnc → websockify/noVNC (:6080)
   ├── api_server.py (FastAPI REST :8080)
-  ├── main_mcp.py (MCP Server :8100, 46 tools)
+  ├── main_mcp.py (MCP Server :8100, 51 tools)
   └── stream_server.py (MJPEG :8081)
 ```
 
@@ -30,7 +30,7 @@ Each worker exposes the same REST API on dynamic ports (9000+/9100+/9200+).
 
 ## Key files
 
-- `main_mcp.py` — MCP Server with 46 tools, 12 resources, 3 prompts
+- `main_mcp.py` — MCP Server with 51 tools, 12 resources, 3 prompts
 - `src/qgis_bridge.py` — Runs inside QGIS, UNIX socket listener, 47 actions
 - `src/qgis_helpers.py` — Python helpers injected into execute_python
 - `src/api_server.py` — FastAPI REST wrapper
@@ -41,12 +41,12 @@ Each worker exposes the same REST API on dynamic ports (9000+/9100+/9200+).
 - `templates/*.qpt` — Print layout templates (A3 landscape, A4 portrait)
 - `templates/web/` — Leaflet HTML templates (standard, flood, temporal)
 - `recipes/*.json` — Workflow recipes (6 pre-built analyses)
-- `datasources.json` — 47 pre-configured French data sources (IGN, OSM, BD TOPO, Georisques)
+- `datasources.json` — 54 pre-configured French data sources (IGN, OSM, BD TOPO, Georisques)
 - `Dockerfile` — Single container build
 - `supervisord.conf` — Process orchestration
 - `entrypoint.sh` — Container startup
 
-## MCP Tools (46)
+## MCP Tools (51)
 
 ### Core
 - `execute_python` — Run PyQGIS code with `helpers` module

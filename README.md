@@ -129,7 +129,7 @@ Downloads are cached in `/data/cache/` with bbox hash — same area = instant re
 
 ## Available data sources
 
-All sources are free (IGN open data since July 2021). No API key needed. 47 pre-configured in `datasources.json`.
+All sources are free (IGN open data since July 2021). No API key needed. 54 pre-configured in `datasources.json`.
 
 ### Vector (WFS → local GPKG)
 
@@ -206,7 +206,7 @@ Auto-detected column types: `Choice` (colored dropdowns), `Date` (epoch timestam
 
 ---
 
-## MCP tools (46)
+## MCP tools (51)
 
 ### Smart loading
 | Tool | Description |
@@ -226,6 +226,8 @@ Auto-detected column types: `Choice` (colored dropdowns), `Date` (epoch timestam
 | `get_project_info` | Project state: layers, CRS, layouts, extents. |
 | `run_processing` | Execute any of ~730 Processing algorithms (native, qgis, gdal, grass, 3d). |
 | `search_algorithms` | Find algorithms by keyword. |
+| `densite_par_maille` | Density of a layer per square grid cell, computed in seconds with native algorithms. |
+| `compter_par_zone` | Count the features of a layer inside each polygon of another (district, IRIS, commune…), with native algorithms. |
 | `restart_qgis_engine` | Respawn the QGIS process when the bridge is deadlocked. Last resort — 5-15 s of unavailability. |
 
 ### Async execution
@@ -247,6 +249,8 @@ timeout to expire.
 |------|-------------|
 | `add_layer` | Add vector/raster/WFS/WMS by URI. Point clouds too — pass `provider=copc\|ept\|vpc` and the layer is built as a point cloud, with `point_count` returned. |
 | `remove_layer` | Remove a layer. |
+| `list_database_connections` | List the database connections saved in QGIS (PostGIS, SpatiaLite…). |
+| `add_database_layer` | Load a table from a saved connection; no credentials are asked, the QGIS connection is reused. |
 | `get_features` | Query features with attribute/spatial filters. |
 | `zoom_to` | Navigate to extent, layer, or point. |
 
@@ -404,7 +408,7 @@ Requirements:
 MCP Client (Claude Desktop, Claude Code, any MCP client)
   │ JSON-RPC over Streamable HTTP (:8100)
   ▼
-main_mcp.py (MCP Server, 46 tools)
+main_mcp.py (MCP Server, 51 tools)
   │ HTTP → api_server.py (:8080) → UNIX socket
   ▼
 qgis_bridge.py (runs inside QGIS, Qt main thread)
@@ -504,7 +508,7 @@ Recipes are step-by-step GIS workflows in `recipes/`:
 
 ### Data sources catalog
 
-`datasources.json` contains 47 pre-configured French data sources. Each entry:
+`datasources.json` contains 54 pre-configured French data sources. Each entry:
 
 ```json
 {
@@ -538,9 +542,9 @@ The same Docker image serves all specializations — everything is configured th
 
 ```
 QgisRemoteMCP/
-├── main_mcp.py              # MCP Server (46 tools, 12 resources, 3 prompts)
+├── main_mcp.py              # MCP Server (51 tools, 12 resources, 3 prompts)
 ├── qgis_app.html            # MCP App (interactive QGIS in conversation)
-├── datasources.json         # 47 pre-configured French data sources
+├── datasources.json         # 54 pre-configured French data sources
 ├── src/
 │   ├── qgis_bridge.py       # Runs inside QGIS (47 actions, Qt main thread)
 │   ├── qgis_helpers.py      # Python helpers (geocode, smart loading, etc.)
@@ -598,7 +602,7 @@ curl -X POST http://localhost:8100/mcp \
 
 ### Stable (single-user, Docker)
 
-- Full MCP server: 46 tools, 11 resources, 3 prompts, SSE streaming
+- Full MCP server: 51 tools, 11 resources, 3 prompts, SSE streaming
 - Smart data loading pipeline: WFS → GPKG with pagination, R-tree, caching
 - All export formats: PDF, Leaflet (standard/flood/temporal), QField, Grist
 - PyQGIS scripting with `helpers` module (geocode, overpass, smart loading)
