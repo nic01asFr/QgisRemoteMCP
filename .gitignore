@@ -65,3 +65,6 @@ test_qfield.zip
 gimp_*.py
 gimp_*.sh
 .wikichat/
+
+# Vitrine générée (site/generate.mjs)
+site/dist/

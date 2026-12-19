@@ -1,0 +1,50 @@
+name: Vitrine
+
+# Génère la vitrine depuis site/vitrine.json et le code du dépôt, puis la publie
+# sur GitHub Pages. La génération échoue si un nombre annoncé ne correspond plus
+# au code.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "main_mcp.py"
+      - "datasources.json"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Générer et vérifier
+        run: |
+          node site/generate.mjs
+          node --test site/generate.test.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
