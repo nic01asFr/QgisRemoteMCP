@@ -33,7 +33,7 @@ const UI = {
 };
 
 const CHAMPS = ["slug", "nom", "depot", "base", "couleur", "licence", "inventaire", "fr", "en"];
-const CHAMPS_LANGUE = ["titre", "pitch", "tags", "pourQui", "comment", "points", "brancher", "limites", "faq"];
+const CHAMPS_LANGUE = ["titre", "description", "pitch", "tags", "pourQui", "comment", "points", "brancher", "limites", "faq"];
 
 export function chargerFiche(fichier = path.join(ICI, "vitrine.json")) {
   const v = JSON.parse(fs.readFileSync(fichier, "utf8"));
@@ -42,6 +42,7 @@ export function chargerFiche(fichier = path.join(ICI, "vitrine.json")) {
   for (const l of LANGUES) {
     for (const k of Object.keys(v[l])) if (!CHAMPS_LANGUE.includes(k)) throw new Error(`vitrine.json : champ inconnu : ${l}.${k}`);
     for (const k of CHAMPS_LANGUE) if (v[l][k] == null) throw new Error(`vitrine.json : champ requis manquant : ${l}.${k}`);
+    if (v[l].description.length > 160) throw new Error(`vitrine.json : ${l}.description dépasse 160 caractères (${v[l].description.length})`);
   }
   if (!/^#[0-9A-Fa-f]{6}$/.test(v.couleur)) throw new Error("vitrine.json : couleur #RRGGBB attendue");
   if (!/^\/[^/]+\/$/.test(v.base)) throw new Error("vitrine.json : base de la forme /Depot/ attendue");
@@ -68,7 +69,7 @@ function page(v, l, chiffres) {
   const lien = (lg) => (lg === "fr" ? (l === "fr" ? "./" : "../") : (l === "fr" ? "en/" : "./"));
   const liste = (xs) => `<ul class="pts">${xs.map((x) => `<li>${echapper(x)}</li>`).join("")}</ul>`;
   const ld = {
-    "@context": "https://schema.org", "@type": "SoftwareApplication", name: v.nom, description: t.pitch, url,
+    "@context": "https://schema.org", "@type": "SoftwareApplication", name: v.nom, description: t.description, url,
     applicationCategory: "DeveloperApplication", operatingSystem: "Linux (Docker)", license: `https://spdx.org/licenses/${v.licence}.html`,
     codeRepository: v.depot, inLanguage: l, isPartOf: { "@type": "WebSite", name: "nic01asFr", url: ORIGINE + "/" },
   };
@@ -78,14 +79,14 @@ function page(v, l, chiffres) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${echapper(t.titre)}</title>
-<meta name="description" content="${echapper(t.pitch)}">
+<meta name="description" content="${echapper(t.description)}">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="fr" href="${ORIGINE + v.base}">
 <link rel="alternate" hreflang="en" href="${ORIGINE + v.base}en/">
 <link rel="alternate" hreflang="x-default" href="${ORIGINE + v.base}">
 <link rel="alternate" type="text/markdown" href="${ORIGINE + v.base}llms.txt">
 <meta property="og:title" content="${echapper(t.titre)}">
-<meta property="og:description" content="${echapper(t.pitch)}">
+<meta property="og:description" content="${echapper(t.description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:type" content="website">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>

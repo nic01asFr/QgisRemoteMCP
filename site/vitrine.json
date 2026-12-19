@@ -29,6 +29,7 @@
   ],
   "fr": {
     "titre": "QgisRemoteMCP — QGIS Desktop piloté par un assistant IA, via MCP",
+    "description": "QGIS Desktop en serveur MCP : interface complète via noVNC, scripts PyQGIS, environ 730 algorithmes Processing, sources de données françaises.",
     "pitch": "Serveur MCP qui expose une instance QGIS Desktop complète, dans Docker : un assistant IA charge des données, lance des analyses spatiales, produit des cartes et exporte les résultats, pendant que l’utilisateur suit la même instance dans son navigateur.",
     "pourQui": "qui veut qu’un assistant IA mène des analyses spatiales dans un vrai QGIS, tout en suivant l’écran dans son navigateur.",
     "comment": [
@@ -87,6 +88,7 @@
   },
   "en": {
     "titre": "QgisRemoteMCP — QGIS Desktop driven by an AI assistant, over MCP",
+    "description": "QGIS Desktop as an MCP server: full interface over noVNC, PyQGIS scripting, about 730 Processing algorithms, French data sources.",
     "pitch": "MCP server that exposes a full QGIS Desktop instance running in Docker: an AI assistant loads data, runs spatial analyses, produces maps and exports the results, while the user follows the same instance in the browser.",
     "pourQui": "anyone who wants an AI assistant to run spatial analyses in a real QGIS while following the screen in the browser.",
     "comment": [
