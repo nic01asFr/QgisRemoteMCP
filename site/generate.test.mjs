@@ -1,33 +1,23 @@
-// node --test site/generate.test.mjs
-import test from "node:test";
-import assert from "node:assert/strict";
-import { chargerFiche, generer } from "./generate.mjs";
+// Contrôles de la vitrine : fiche valide dans les deux langues, chiffres relus dans le code, ton impersonnel,
+// thème maison respecté (aucune couleur en dur, texte >= 14 px, pas d'emoji), liens et ancres valides.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { construire, charger, verifierTon } from './maison/vitrine.mjs';
 
-const v = chargerFiche();
-const f = generer(v);
-const texte = (h) => h.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ");
+const site = path.dirname(fileURLToPath(import.meta.url));
 
-test("les nombres annoncés correspondent au code", () => {
-  // generer() a déjà recompté : il lève une erreur si un nombre a dérivé.
-  assert.ok(f.size >= 4);
+test('la vitrine se construit sans écart', () => {
+  const r = construire({ site, verifierSeulement: true });
+  assert.ok(r.fichiers.includes('index.html') && r.fichiers.includes('en/index.html'));
 });
-
-test("une page par langue, chacune reliée au hub et à l'autre langue", () => {
-  for (const [rel, l] of [["index.html", "fr"], ["en/index.html", "en"]]) {
-    const h = f.get(rel);
-    assert.match(h, new RegExp(`<html lang="${l}">`));
-    assert.equal((h.match(/<h1>/g) || []).length, 1);
-    assert.match(h, /hreflang="fr"/);
-    assert.match(h, /hreflang="en"/);
-    assert.match(h, new RegExp(`reseau\\.js" data-projet="${v.slug}"`));
-  }
+test('ton impersonnel dans les deux langues', () => {
+  assert.deepEqual(verifierTon(charger(site)), []);
 });
-
-test("ton impersonnel en français", () => {
-  const t = texte(f.get("index.html"));
-  assert.doesNotMatch(t, /\b(tu|ton|tes|toi|je)\b/i);
-});
-
-test("aucun nom réservé dans ce qui est publié", () => {
-  for (const [rel, c] of f) assert.doesNotMatch(c, /cerema|colaig|albert|bigmcp|bigfatdot/i, rel);
+test("image de partage 1200 x 630", () => {
+  const b = fs.readFileSync(path.join(site, 'og.png'));
+  assert.equal(b.readUInt32BE(16), 1200);
+  assert.equal(b.readUInt32BE(20), 630);
 });

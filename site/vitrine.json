@@ -1,10 +1,18 @@
 {
+  "moteur": 1,
   "slug": "qgisremotemcp",
   "nom": "QgisRemoteMCP",
-  "depot": "https://github.com/nic01asFr/QgisRemoteMCP",
+  "depot": "nic01asFr/QgisRemoteMCP",
   "base": "/QgisRemoteMCP/",
-  "couleur": "#3E7D2E",
+  "registre": "technique",
+  "hote": "qgis",
   "licence": "MIT",
+  "techs": [
+    "sspcloud",
+    "qgis",
+    "mcp"
+  ],
+  "maj": "2026-12-19",
   "inventaire": [
     {
       "fichier": "main_mcp.py",
@@ -12,137 +20,315 @@
       "avant": "\n]\n",
       "motif": "^\\s{8}\"name\":\\s*\"[a-z_]+\"",
       "attendu": 51,
-      "libelle": {
-        "fr": "outils MCP",
-        "en": "MCP tools"
-      }
+      "cle": "outils"
     },
     {
       "fichier": "datasources.json",
       "json": "sources",
       "attendu": 54,
-      "libelle": {
-        "fr": "sources de données déclarées, centrées sur la France",
-        "en": "declared data sources, centred on France"
-      }
+      "cle": "sources"
     }
   ],
   "fr": {
     "titre": "QgisRemoteMCP — QGIS Desktop piloté par un assistant IA, via MCP",
     "description": "QGIS Desktop en serveur MCP : interface complète via noVNC, scripts PyQGIS, environ 730 algorithmes Processing, sources de données françaises.",
-    "pitch": "Serveur MCP qui expose une instance QGIS Desktop complète, dans Docker : un assistant IA charge des données, lance des analyses spatiales, produit des cartes et exporte les résultats, pendant que l’utilisateur suit la même instance dans son navigateur.",
-    "pourQui": "qui veut qu’un assistant IA mène des analyses spatiales dans un vrai QGIS, tout en suivant l’écran dans son navigateur.",
-    "comment": [
-      "Une instance QGIS Desktop complète tourne dans Docker.",
-      "Le serveur MCP expose 51 outils : charger des données, lancer des scripts et des algorithmes Processing, produire des cartes, exporter.",
-      "L’utilisateur suit la même instance dans son navigateur (noVNC).",
-      "Les tâches longues sont lancées puis suivies par identifiant."
-    ],
-    "points": [
-      "51 outils MCP : chargement de données, exécution de scripts Python et d’algorithmes Processing, captures d’écran, tâches longues suivies par identifiant.",
-      "Exports vers PDF, carte web, QField, Grist, et des « recettes » réutilisables.",
-      "Environ 730 algorithmes Processing et 54 sources de données déclarées, centrées sur la France (IGN, BD TOPO).",
-      "Même instance visible dans le navigateur (noVNC), avec un flux MJPEG ; accès MCP, API REST et noVNC sur des ports distincts.",
-      "Connexion depuis Claude Desktop, Claude Code ou tout client MCP en HTTP ; contrôle d’accès configurable ; licence MIT."
-    ],
-    "limites": [
-      "Le rendu QGIS se fait sur le processeur ; le GPU ne sert qu’aux calculs.",
-      "Le mode multi-utilisateur (conteneurs isolés) est en bêta : testé à deux utilisateurs, sessions gardées en mémoire, perdues au redémarrage.",
-      "Le convertisseur de carte web vers Grist peut échouer sur des GeoJSON inhabituels.",
-      "Les tests automatiques tournent sans QGIS avant chaque construction de l’image ; ceux qui demandent PyQGIS se lancent dans l’image. SAGA n’est pas installé ; les sources de données sont centrées sur la France."
-    ],
-    "faq": [
+    "sur": "Moteur",
+    "h1": "QGIS Desktop piloté par un assistant IA, via MCP",
+    "chapo": "Serveur MCP qui expose une instance QGIS Desktop complète, dans Docker : un assistant IA charge des données, lance des analyses spatiales, produit des cartes et exporte les résultats, pendant que l’utilisateur suit la même instance dans son navigateur.",
+    "actions": [
       {
-        "q": "Combien d’outils MCP ?",
-        "a": "51 outils, plus environ 730 algorithmes Processing accessibles."
+        "texte": "Démarrer",
+        "href": "#s-demarrer-4"
       },
       {
-        "q": "Quel est son lien avec Qgis-sspcloud ?",
-        "a": "Qgis-sspcloud l’utilise comme moteur QGIS."
-      },
-      {
-        "q": "Quelles données ?",
-        "a": "Des sources déclarées dans un fichier de configuration, centrées sur la France (IGN, BD TOPO)."
-      },
-      {
-        "q": "Peut-il servir plusieurs utilisateurs ?",
-        "a": "Un mode multi-utilisateur existe, en bêta : il a été testé à deux utilisateurs."
-      },
-      {
-        "q": "Quelle licence ?",
-        "a": "MIT."
+        "texte": "Code source",
+        "href": "https://github.com/nic01asFr/QgisRemoteMCP"
       }
     ],
-    "tags": [
-      "Serveur MCP",
-      "QGIS",
-      "PyQGIS",
-      "noVNC",
-      "Docker",
-      "MIT"
-    ],
-    "brancher": {
-      "texte": "Le conteneur se lance avec docker compose, après copie du fichier d’exemple de configuration. Le serveur MCP écoute ensuite sur le port 8100, en HTTP ; la même instance QGIS se suit dans le navigateur via noVNC (port 6080). Configuration pour Claude Desktop :",
-      "code": "{\n  \"mcpServers\": {\n    \"qgis\": {\n      \"type\": \"http\",\n      \"url\": \"http://localhost:8100/mcp\"\n    }\n  }\n}"
-    }
+    "sections": [
+      {
+        "slot": "promesse",
+        "titre": "Une étude spatiale menée en conversation",
+        "texte": [
+          "Des données à la carte publiée, une étude spatiale se mène en conversation, dans un vrai QGIS dont chaque geste reste visible.",
+          "Pour qui veut qu’un assistant IA mène des analyses spatiales dans un vrai QGIS, tout en suivant l’écran dans son navigateur."
+        ]
+      },
+      {
+        "slot": "capacites",
+        "titre": "Ce qu’il permet",
+        "chiffres": [
+          {
+            "valeur": "{{outils}}",
+            "libelle": "outils MCP"
+          },
+          {
+            "valeur": "{{sources}}",
+            "libelle": "sources de données déclarées, centrées sur la France"
+          }
+        ],
+        "points": [
+          {
+            "texte": "{{outils}} outils MCP : chargement de données, exécution de scripts Python et d’algorithmes Processing, captures d’écran, tâches longues suivies par identifiant."
+          },
+          {
+            "texte": "Exports vers PDF, carte web, QField, Grist, et des « recettes » réutilisables."
+          },
+          {
+            "texte": "Environ 730 algorithmes Processing et {{sources}} sources de données déclarées, centrées sur la France (IGN, BD TOPO)."
+          },
+          {
+            "texte": "Même instance visible dans le navigateur (noVNC), avec un flux MJPEG ; accès MCP, API REST et noVNC sur des ports distincts."
+          },
+          {
+            "texte": "Connexion depuis Claude Desktop, Claude Code ou tout client MCP en HTTP ; contrôle d’accès configurable ; licence MIT."
+          }
+        ]
+      },
+      {
+        "slot": "usages",
+        "titre": "Deux études types",
+        "cartes": [
+          {
+            "titre": "Risque inondation",
+            "texte": "La recette risque_inondation charge les zones de crue de la Directive Inondation (Géorisques) et les hauteurs d’eau des trois scénarios, repère les bâtiments et les routes exposés, puis produit une carte interactive avec un curseur de hauteur d’eau."
+          },
+          {
+            "titre": "Pression foncière littorale",
+            "texte": "La recette pression_fonciere_cotiere suit l’évolution des prix immobiliers (DVF 2020-2024) par bandes de distance à la côte, croisée avec le risque de submersion, et livre une carte PDF A3 et une carte web animée année par année."
+          }
+        ]
+      },
+      {
+        "slot": "parcours",
+        "titre": "Comment ça marche",
+        "etapes": [
+          {
+            "texte": "Une instance QGIS Desktop complète tourne dans Docker."
+          },
+          {
+            "texte": "Le serveur MCP expose {{outils}} outils : charger des données, lancer des scripts et des algorithmes Processing, produire des cartes, exporter."
+          },
+          {
+            "texte": "L’utilisateur suit la même instance dans son navigateur (noVNC)."
+          },
+          {
+            "texte": "Les tâches longues sont lancées puis suivies par identifiant."
+          }
+        ]
+      },
+      {
+        "slot": "demarrer",
+        "titre": "Démarrer",
+        "texte": [
+          "Le conteneur se lance avec docker compose, après copie du fichier d’exemple de configuration. Le serveur MCP écoute ensuite sur le port 8100, en HTTP ; la même instance QGIS se suit dans le navigateur via noVNC (port 6080). Configuration pour Claude Desktop :"
+        ],
+        "code": [
+          {
+            "titre": "Lancer (Docker)",
+            "texte": "git clone https://github.com/nic01asFr/QgisRemoteMCP.git\ncd QgisRemoteMCP\ncp .env.example .env\ndocker compose up -d --build"
+          },
+          {
+            "titre": "Vérifier",
+            "texte": "curl http://localhost:8100/health"
+          },
+          {
+            "titre": "Configuration de Claude Desktop",
+            "texte": "{\n  \"mcpServers\": {\n    \"qgis\": {\n      \"type\": \"http\",\n      \"url\": \"http://localhost:8100/mcp\"\n    }\n  }\n}"
+          }
+        ]
+      },
+      {
+        "slot": "savoir",
+        "titre": "Limites et état",
+        "points": [
+          {
+            "texte": "Le rendu QGIS se fait sur le processeur ; le GPU ne sert qu’aux calculs."
+          },
+          {
+            "texte": "Le mode multi-utilisateur (conteneurs isolés) est en bêta : testé à deux utilisateurs, sessions gardées en mémoire, perdues au redémarrage."
+          },
+          {
+            "texte": "Le convertisseur de carte web vers Grist peut échouer sur des GeoJSON inhabituels."
+          },
+          {
+            "texte": "Les tests automatiques tournent sans QGIS avant chaque construction de l’image ; ceux qui demandent PyQGIS se lancent dans l’image. SAGA n’est pas installé ; les sources de données sont centrées sur la France."
+          }
+        ],
+        "faq": [
+          {
+            "q": "Combien d’outils MCP ?",
+            "r": "{{outils}} outils, plus environ 730 algorithmes Processing accessibles."
+          },
+          {
+            "q": "Quel est son lien avec Qgis-sspcloud ?",
+            "r": "Qgis-sspcloud l’utilise comme moteur QGIS."
+          },
+          {
+            "q": "Quelles données ?",
+            "r": "Des sources déclarées dans un fichier de configuration, centrées sur la France (IGN, BD TOPO)."
+          },
+          {
+            "q": "Peut-il servir plusieurs utilisateurs ?",
+            "r": "Un mode multi-utilisateur existe, en bêta : il a été testé à deux utilisateurs."
+          },
+          {
+            "q": "Quelle licence ?",
+            "r": "MIT."
+          }
+        ]
+      }
+    ]
   },
   "en": {
     "titre": "QgisRemoteMCP — QGIS Desktop driven by an AI assistant, over MCP",
     "description": "QGIS Desktop as an MCP server: full interface over noVNC, PyQGIS scripting, about 730 Processing algorithms, French data sources.",
-    "pitch": "MCP server that exposes a full QGIS Desktop instance running in Docker: an AI assistant loads data, runs spatial analyses, produces maps and exports the results, while the user follows the same instance in the browser.",
-    "pourQui": "anyone who wants an AI assistant to run spatial analyses in a real QGIS while following the screen in the browser.",
-    "comment": [
-      "A full QGIS Desktop instance runs in Docker.",
-      "The MCP server exposes 51 tools: load data, run scripts and Processing algorithms, produce maps, export.",
-      "The user follows the same instance in the browser (noVNC).",
-      "Long tasks are started, then followed by id."
-    ],
-    "points": [
-      "51 MCP tools: data loading, running Python scripts and Processing algorithms, screenshots, long-running tasks tracked by id.",
-      "Exports to PDF, web map, QField and Grist, plus reusable “recipes”.",
-      "About 730 Processing algorithms and 54 declared data sources, centred on France (IGN, BD TOPO).",
-      "The same instance is visible in the browser (noVNC), with an MJPEG stream; MCP, REST API and noVNC are on separate ports.",
-      "Connects from Claude Desktop, Claude Code or any MCP client over HTTP; configurable access control; MIT licence."
-    ],
-    "limites": [
-      "QGIS rendering runs on the CPU; the GPU is only used for computation.",
-      "Multi-user mode (isolated containers) is in beta: tested with two users, sessions are kept in memory and lost on restart.",
-      "The web-map-to-Grist converter can fail on unusual GeoJSON.",
-      "Automated tests run without QGIS before every image build; those that need PyQGIS run inside the image. SAGA is not installed; data sources are centred on France."
-    ],
-    "faq": [
+    "sur": "Engine",
+    "h1": "QGIS Desktop driven by an AI assistant, over MCP",
+    "chapo": "MCP server that exposes a full QGIS Desktop instance running in Docker: an AI assistant loads data, runs spatial analyses, produces maps and exports the results, while the user follows the same instance in the browser.",
+    "actions": [
       {
-        "q": "How many MCP tools?",
-        "a": "51 tools, plus about 730 Processing algorithms."
+        "texte": "Get started",
+        "href": "#s-demarrer-4"
       },
       {
-        "q": "How does it relate to Qgis-sspcloud?",
-        "a": "Qgis-sspcloud uses it as its QGIS engine."
-      },
-      {
-        "q": "Which data sources?",
-        "a": "Sources declared in a configuration file, centred on France (IGN, BD TOPO)."
-      },
-      {
-        "q": "Can it serve several users?",
-        "a": "A multi-user mode exists, in beta: it has been tested with two users."
-      },
-      {
-        "q": "Which licence?",
-        "a": "MIT."
+        "texte": "Source code",
+        "href": "https://github.com/nic01asFr/QgisRemoteMCP"
       }
     ],
-    "tags": [
-      "MCP server",
-      "QGIS",
-      "PyQGIS",
-      "noVNC",
-      "Docker",
-      "MIT"
-    ],
-    "brancher": {
-      "texte": "The container starts with docker compose, after copying the example configuration file. The MCP server then listens on port 8100, over HTTP; the same QGIS instance can be followed in the browser through noVNC (port 6080). Configuration for Claude Desktop:",
-      "code": "{\n  \"mcpServers\": {\n    \"qgis\": {\n      \"type\": \"http\",\n      \"url\": \"http://localhost:8100/mcp\"\n    }\n  }\n}"
-    }
+    "sections": [
+      {
+        "slot": "promesse",
+        "titre": "A spatial study run as a conversation",
+        "texte": [
+          "From the data to the published map, a spatial study runs as a conversation, in a real QGIS where every step stays visible.",
+          "For anyone who wants an AI assistant to run spatial analyses in a real QGIS while following the screen in the browser."
+        ]
+      },
+      {
+        "slot": "capacites",
+        "titre": "What it does",
+        "chiffres": [
+          {
+            "valeur": "{{outils}}",
+            "libelle": "MCP tools"
+          },
+          {
+            "valeur": "{{sources}}",
+            "libelle": "declared data sources, centred on France"
+          }
+        ],
+        "points": [
+          {
+            "texte": "{{outils}} MCP tools: data loading, running Python scripts and Processing algorithms, screenshots, long-running tasks tracked by id."
+          },
+          {
+            "texte": "Exports to PDF, web map, QField and Grist, plus reusable “recipes”."
+          },
+          {
+            "texte": "About 730 Processing algorithms and {{sources}} declared data sources, centred on France (IGN, BD TOPO)."
+          },
+          {
+            "texte": "The same instance is visible in the browser (noVNC), with an MJPEG stream; MCP, REST API and noVNC are on separate ports."
+          },
+          {
+            "texte": "Connects from Claude Desktop, Claude Code or any MCP client over HTTP; configurable access control; MIT licence."
+          }
+        ]
+      },
+      {
+        "slot": "usages",
+        "titre": "Two typical studies",
+        "cartes": [
+          {
+            "titre": "Flood risk",
+            "texte": "The risque_inondation recipe loads the flood zones of the Floods Directive (Géorisques) and the water heights of the three scenarios, finds the exposed buildings and roads, then produces an interactive map with a water-height slider."
+          },
+          {
+            "titre": "Coastal land pressure",
+            "texte": "The pression_fonciere_cotiere recipe follows property prices (DVF 2020-2024) by distance bands from the coast, crossed with the marine flooding risk, and delivers an A3 PDF map and a web map animated year by year."
+          }
+        ]
+      },
+      {
+        "slot": "parcours",
+        "titre": "How it works",
+        "etapes": [
+          {
+            "texte": "A full QGIS Desktop instance runs in Docker."
+          },
+          {
+            "texte": "The MCP server exposes {{outils}} tools: load data, run scripts and Processing algorithms, produce maps, export."
+          },
+          {
+            "texte": "The user follows the same instance in the browser (noVNC)."
+          },
+          {
+            "texte": "Long tasks are started, then followed by id."
+          }
+        ]
+      },
+      {
+        "slot": "demarrer",
+        "titre": "Get started",
+        "texte": [
+          "The container starts with docker compose, after copying the example configuration file. The MCP server then listens on port 8100, over HTTP; the same QGIS instance can be followed in the browser through noVNC (port 6080). Configuration for Claude Desktop:"
+        ],
+        "code": [
+          {
+            "titre": "Run (Docker)",
+            "texte": "git clone https://github.com/nic01asFr/QgisRemoteMCP.git\ncd QgisRemoteMCP\ncp .env.example .env\ndocker compose up -d --build"
+          },
+          {
+            "titre": "Check",
+            "texte": "curl http://localhost:8100/health"
+          },
+          {
+            "titre": "Claude Desktop configuration",
+            "texte": "{\n  \"mcpServers\": {\n    \"qgis\": {\n      \"type\": \"http\",\n      \"url\": \"http://localhost:8100/mcp\"\n    }\n  }\n}"
+          }
+        ]
+      },
+      {
+        "slot": "savoir",
+        "titre": "Limits and status",
+        "points": [
+          {
+            "texte": "QGIS rendering runs on the CPU; the GPU is only used for computation."
+          },
+          {
+            "texte": "Multi-user mode (isolated containers) is in beta: tested with two users, sessions are kept in memory and lost on restart."
+          },
+          {
+            "texte": "The web-map-to-Grist converter can fail on unusual GeoJSON."
+          },
+          {
+            "texte": "Automated tests run without QGIS before every image build; those that need PyQGIS run inside the image. SAGA is not installed; data sources are centred on France."
+          }
+        ],
+        "faq": [
+          {
+            "q": "How many MCP tools?",
+            "r": "{{outils}} tools, plus about 730 Processing algorithms."
+          },
+          {
+            "q": "How does it relate to Qgis-sspcloud?",
+            "r": "Qgis-sspcloud uses it as its QGIS engine."
+          },
+          {
+            "q": "Which data sources?",
+            "r": "Sources declared in a configuration file, centred on France (IGN, BD TOPO)."
+          },
+          {
+            "q": "Can it serve several users?",
+            "r": "A multi-user mode exists, in beta: it has been tested with two users."
+          },
+          {
+            "q": "Which licence?",
+            "r": "MIT."
+          }
+        ]
+      }
+    ]
   }
 }
