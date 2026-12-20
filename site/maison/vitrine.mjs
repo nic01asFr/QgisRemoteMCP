@@ -45,8 +45,8 @@ export const REGISTRES = {
 };
 
 const UI = {
-  fr: { hub: 'Tous les projets de nic01asFr', autre: 'English', code: 'Code source', licence: 'Licence', agents: 'Pour les agents', fiche: 'Fiche sur le hub', menu: 'Sur cette page', pied: 'Cette page présente le service ; la documentation technique vit dans le dépôt.', maj: 'Page relue le', aller: 'Aller au contenu', nav: 'Navigation de la page', chiffres: 'relus dans le code' },
-  en: { hub: 'All projects by nic01asFr', autre: 'Français', code: 'Source code', licence: 'Licence', agents: 'For agents', fiche: 'Record on the hub', menu: 'On this page', pied: 'This page presents the service; the technical documentation lives in the repository.', maj: 'Page checked on', aller: 'Skip to content', nav: 'Page navigation', chiffres: 'read from the code' },
+  fr: { hub: 'Tous les projets de nic01asFr', autre: 'English', code: 'Code source', licence: 'Licence', agents: 'Pour les agents', sansLicence: 'licence non précisée dans le dépôt', fiche: 'Fiche sur le hub', menu: 'Sur cette page', pied: 'Cette page présente le service ; la documentation technique vit dans le dépôt.', maj: 'Page relue le', aller: 'Aller au contenu', nav: 'Navigation de la page', chiffres: 'relus dans le code' },
+  en: { hub: 'All projects by nic01asFr', autre: 'Français', code: 'Source code', licence: 'Licence', agents: 'For agents', sansLicence: 'licence not stated in the repository', fiche: 'Record on the hub', menu: 'On this page', pied: 'This page presents the service; the technical documentation lives in the repository.', maj: 'Page checked on', aller: 'Skip to content', nav: 'Page navigation', chiffres: 'read from the code' },
 };
 
 const CHAMPS = ['moteur', 'slug', 'nom', 'depot', 'base', 'registre', 'hote', 'licence', 'techs', 'maj', 'sortie', 'conserver', 'inventaire', 'image', 'fr', 'en'];
@@ -61,7 +61,7 @@ export function charger(site) {
   const v = JSON.parse(fs.readFileSync(fichier, 'utf8'));
   const err = m => { throw new Error(`vitrine.json : ${m}`); };
   for (const k of Object.keys(v)) if (!CHAMPS.includes(k)) err(`champ inconnu : ${k}`);
-  for (const k of ['moteur', 'slug', 'nom', 'depot', 'base', 'registre', 'licence', 'maj', 'fr', 'en']) if (v[k] == null) err(`champ requis manquant : ${k}`);
+  for (const k of ['moteur', 'slug', 'nom', 'depot', 'base', 'registre', 'maj', 'fr', 'en']) if (v[k] == null) err(`champ requis manquant : ${k}`);
   if (v.moteur !== 1) err('moteur : 1 attendu');
   if (!REGISTRES[v.registre]) err(`registre inconnu : ${v.registre} (metier, technique, produit)`);
   if (v.hote != null && !HOTES[v.hote]) err(`hôte inconnu : ${v.hote}`);
@@ -111,6 +111,14 @@ function injecter(o, chiffres) {
   if (typeof o === 'string') return o.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in chiffres)) throw new Error(`vitrine.json : {{${k}}} sans inventaire`); return chiffres[k]; });
   if (Array.isArray(o)) return o.map(x => injecter(x, chiffres));
   if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, injecter(x, chiffres)]));
+  return o;
+}
+
+// Typographie française : espaces insécables devant « : ; ? ! » et dans les guillemets, hors code et adresses.
+function typo(o, cle = '') {
+  if (typeof o === 'string') return ['href', 'src', 'slot'].includes(cle) ? o : o.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ ([:;?!])(?=\s|$)/g, '\u202f$1');
+  if (Array.isArray(o)) return o.map(x => typo(x, cle));
+  if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, k === 'code' ? x : typo(x, k)]));
   return o;
 }
 
@@ -280,7 +288,7 @@ function page(v, l) {
     .map(({ s, i }) => `<a href="#s-${s.slot}-${i}">${echapper(EMPLACEMENTS[l][s.slot])}</a>`).join('');
   const img = v.image ? `<figure class="v-image"><img src="${echapper(source(v.image.src, l))}" alt="${echapper(v.image.alt[l])}" decoding="async"${v.image.largeur ? ` width="${v.image.largeur}" height="${v.image.hauteur}"` : ''}>${v.image.legende ? `<figcaption>${echapper(v.image.legende[l])}</figcaption>` : ''}</figure>` : '';
   const ld = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'SoftwareApplication', name: v.nom, description: t.description, url, inLanguage: l, applicationCategory: 'DeveloperApplication', operatingSystem: 'Linux', license: v.licence, codeRepository: `https://github.com/${v.depot}`, image: ORIGINE + v.base + 'og.png', isPartOf: { '@type': 'WebSite', name: 'nic01asFr', url: ORIGINE + '/' }, author: { '@type': 'Person', name: 'Nicolas', url: 'https://github.com/nic01asFr' } },
+    { '@type': 'SoftwareApplication', name: v.nom, description: t.description, url, inLanguage: l, applicationCategory: 'DeveloperApplication', operatingSystem: 'Linux', ...(v.licence ? { license: v.licence } : {}), codeRepository: `https://github.com/${v.depot}`, image: ORIGINE + v.base + 'og.png', isPartOf: { '@type': 'WebSite', name: 'nic01asFr', url: ORIGINE + '/' }, author: { '@type': 'Person', name: 'Nicolas', url: 'https://github.com/nic01asFr' } },
   ] };
   const urlAutre = ORIGINE + v.base + (autre === 'en' ? 'en/' : '');
   return `<!doctype html>
@@ -302,7 +310,7 @@ function page(v, l) {
 ${ordre.map(({ s, i }) => bloc(s, i, l)).join('\n')}
 </main>
 <footer class="v-pied"><div class="v-l">
-<div><h2>${echapper(v.nom)}</h2><p>${echapper(u.pied)}</p><p><a href="https://github.com/${v.depot}">${u.code}${EXT}</a> · ${u.licence} ${echapper(v.licence)}</p></div>
+<div><h2>${echapper(v.nom)}</h2><p>${echapper(u.pied)}</p><p><a href="https://github.com/${v.depot}">${u.code}${EXT}</a> · ${v.licence ? `${u.licence} ${echapper(v.licence)}` : u.sansLicence}</p></div>
 <div><h2>nic01asFr</h2><p><a href="${hub}">${u.hub}</a></p><p><a href="${fiche}">${u.fiche}</a></p></div>
 <div><h2>${u.agents}</h2><p><a href="llms.txt">llms.txt</a> · <a href="${l === 'en' ? '../' : ''}apercu.json">apercu.json</a></p><p>${u.maj} <time datetime="${v.maj}">${v.maj}</time></p></div>
 </div></footer>
@@ -313,7 +321,7 @@ ${ordre.map(({ s, i }) => bloc(s, i, l)).join('\n')}
 
 function llms(v, l) {
   const t = v[l], url = ORIGINE + v.base + (l === 'en' ? 'en/' : '');
-  const o = [`# ${v.nom}`, '', `> ${t.description}`, '', t.chapo, '', `- ${UI[l].code}: https://github.com/${v.depot}`, `- ${UI[l].licence}: ${v.licence}`, `- Page: ${url}`, ''];
+  const o = [`# ${v.nom}`, '', `> ${t.description}`, '', t.chapo, '', `- ${UI[l].code}: https://github.com/${v.depot}`, `- ${UI[l].licence}: ${v.licence || UI[l].sansLicence}`, `- Page: ${url}`, ''];
   for (const { s } of ordonner(v, l)) {
     o.push(`## ${s.titre}`, '');
     for (const p of s.texte || []) o.push(p, '');
@@ -352,13 +360,14 @@ function controlerSortie(fichiers, sortie) {
  * @param {string} o.site     dossier qui contient vitrine.json (et assets/, og.png)
  * @param {string} [o.racine] racine du dépôt (pour l'inventaire) ; par défaut le parent de `site`
  * @param {string} [o.sortie] dossier de sortie ; par défaut `sortie` de la fiche, sinon site/dist
+ * @param {boolean} [o.nettoyer]  vider le dossier de sortie avant d'écrire (non quand il est partagé, chart Helm…)
  * @param {boolean} [o.verifierSeulement]
  */
-export function construire({ site, racine, sortie, verifierSeulement = false } = {}) {
+export function construire({ site, racine, sortie, nettoyer = true, verifierSeulement = false } = {}) {
   racine ||= path.dirname(site);
   const brut = charger(site);
   const chiffres = inventaire(brut, racine);
-  const v = { ...brut, fr: injecter(brut.fr, chiffres), en: injecter(brut.en, chiffres) };
+  const v = { ...brut, fr: typo(injecter(brut.fr, chiffres)), en: injecter(brut.en, chiffres) };
   const ton = verifierTon(v);
   if (ton.length) throw new Error('ton personnel :\n- ' + ton.join('\n- '));
   if (!fs.existsSync(path.join(site, 'og.png'))) throw new Error('site/og.png manquant (image de partage 1200 x 630)');
@@ -388,7 +397,7 @@ export function construire({ site, racine, sortie, verifierSeulement = false } =
   const manque = REGISTRES[v.registre].attendus.filter(s => !presents.has(s));
   if (verifierSeulement) return { manque, fichiers: [...fichiers.keys()] };
   // Le dossier de sortie est vidé, sauf ce que la fiche demande de garder (chart Helm, script d'installation…).
-  if (fs.existsSync(sortie)) for (const f of fs.readdirSync(sortie)) if (!(v.conserver || []).includes(f)) fs.rmSync(path.join(sortie, f), { recursive: true, force: true });
+  if (nettoyer && fs.existsSync(sortie)) for (const f of fs.readdirSync(sortie)) if (!(v.conserver || []).includes(f)) fs.rmSync(path.join(sortie, f), { recursive: true, force: true });
   for (const [rel, c] of fichiers) if (c != null) { const f = path.join(sortie, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); }
   for (const [src, rel] of copies) { const f = path.join(sortie, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(src, f); }
   return { manque, sortie, fichiers: [...fichiers.keys()] };

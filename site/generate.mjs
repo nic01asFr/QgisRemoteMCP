@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { construire } from './maison/vitrine.mjs';
 
 const site = path.dirname(fileURLToPath(import.meta.url));
-const r = construire({ site });
+// SITE_OUT : dossier de sortie partagé (par exemple avec un dépôt Helm) ; il n'est alors pas vidé.
+const sortie = process.env.SITE_OUT;
+const r = construire({ site, sortie, nettoyer: !sortie });
 console.log(`[vitrine] ${r.fichiers.length} fichiers écrits dans ${path.relative(path.dirname(site), r.sortie)}`);
 if (r.manque.length) console.log(`[vitrine] emplacements attendus absents : ${r.manque.join(', ')}`);
